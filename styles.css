@@ -1,0 +1,318 @@
+/* Served from here, not Google Fonts, which would receive every visitor's IP address. */
+@font-face {
+  font-family: "Rubik";
+  font-weight: 400 700;
+  font-display: swap;
+  src: url("fonts/rubik-latin.woff2") format("woff2");
+}
+
+:root {
+  /* The Welcome dialog's colors. */
+  --coral: #e8825f;
+  --sky: #5ba8da;
+  --blush: #f7b9a8;
+  --cream: #f4efe6;
+  --dark: #322b21;
+
+  --paper: var(--cream);
+  --field: #fff;
+  --ink: var(--dark);
+  --muted: #70675b;
+  --border: #ddd3c2;
+  --string: #2b3a67;
+  --shadow: 0 10px 28px rgba(50, 43, 33, 0.2);
+  --settle: cubic-bezier(0.3, 1.15, 0.4, 1);
+  --sans: "Rubik", -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #1b1713;
+    --field: #2c2620;
+    --ink: #f0e6da;
+    --muted: #b5a899;
+    --border: #453b30;
+    --string: #8c9dd6;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 17px/1.5 var(--sans); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p { margin: 0; }
+h1, h2, h3 { font-weight: 700; letter-spacing: -0.025em; line-height: 1.1; text-wrap: balance; }
+h1 { font-size: clamp(36px, 5vw, 68px); }
+h2 { font-size: clamp(32px, 4.4vw, 54px); }
+button, textarea { color: inherit; font: inherit; }
+button { cursor: pointer; }
+cite { font-style: normal; }
+:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+
+.page-width { width: min(1120px, 100% - 48px); margin-inline: auto; }
+.lede { max-width: 580px; color: var(--muted); font-size: clamp(18px, 1.7vw, 21px); text-wrap: pretty; }
+.symptom { font-size: 16px; font-weight: 500; }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.button { display: inline-block; padding: 15px 30px; border: 0; border-radius: 999px; background: var(--coral); color: var(--dark); font-size: 18px; font-weight: 600; text-decoration: none; transition: transform 0.3s var(--settle), box-shadow 0.3s; }
+.button:hover { box-shadow: 0 8px 20px rgba(50, 43, 33, 0.22); transform: translateY(-2px); }
+.button:focus-visible { outline-color: var(--ink); }
+.button--small { padding: 9px 18px; font-size: 15px; }
+.button--dark { background: var(--dark); color: #fff; }
+.button--dark:focus-visible { outline-color: var(--dark); }
+
+/* The drawings from index.html's symbols. Lines take their color from the element that uses them. */
+.play, .activity-type h3 svg, .mood-scale svg { fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.priority { width: 18px; height: 18px; flex: none; }
+.kite { display: block; aspect-ratio: 180 / 272; overflow: visible; animation: kite 6s ease-in-out infinite; }
+.wind { position: absolute; inset: 0; width: 100%; height: 100%; stroke: rgba(255, 255, 255, 0.22); stroke-width: 12; }
+@keyframes kite { 50% { transform: translateY(-6px) rotate(2deg); } }
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes rise { from { opacity: 0; transform: translateY(16px); } }
+@keyframes pulse { from { box-shadow: 0 0 0 0 var(--pulse, var(--coral)); } to { box-shadow: 0 0 0 9px transparent; } }
+
+/* Nav */
+.nav { position: relative; z-index: 1; display: flex; width: min(1120px, 100% - 48px); align-items: center; justify-content: space-between; margin-inline: auto; padding: 18px 0; }
+.brand { display: inline-flex; align-items: center; gap: 10px; color: inherit; font-size: 20px; font-weight: 700; text-decoration: none; }
+.nav__download { color: inherit; font-weight: 500; text-underline-offset: 4px; }
+
+/* Hero */
+.hero { display: flex; flex-direction: column; align-items: center; padding: 0 24px 96px; overflow-x: clip; text-align: center; }
+.hero__scene { position: relative; width: 100vw; height: clamp(170px, 25vh, 260px); margin-bottom: 16px; }
+.hero__scene .wind { overflow: visible; stroke: var(--sky); }
+.hero__scene .wind path { stroke-dasharray: 1; animation: draw 1.4s ease-out both; }
+/* Gusts run along the wind while an Activity is open. */
+.hero__scene .wind__gusts { stroke: var(--paper); stroke-width: 4; opacity: 0; transition: opacity 0.6s; }
+.hero__scene .wind__gusts path { stroke-dasharray: 0.08 0.92; animation: gust 3s linear infinite; }
+[data-activity-open] .hero__scene .wind__gusts { opacity: 0.8; }
+@keyframes gust { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
+/* The kite leans toward the pointer (main.js), and climbs once an Activity starts. */
+.hero__kite { position: absolute; inset: 0; display: grid; place-items: center; transform: translate(calc(var(--lean-x, 0) * 90px), calc(var(--lean-y, 0) * 36px)) rotate(calc(var(--lean-x, 0) * 22deg)); transition: transform 0.9s var(--settle); }
+.hero__kite .kite { height: clamp(145px, 21vh, 220px); transition: translate 1s var(--settle), scale 1s var(--settle); }
+[data-activity-open] .hero__kite .kite { translate: 0 -12px; scale: 1.08; }
+.hero h1 { max-width: 18em; }
+.hero .lede { margin: 16px 0 24px; }
+.hero > :not(.hero__scene) { animation: rise 0.7s ease backwards; }
+.hero > .lede { animation-delay: 0.08s; }
+.hero > .button { animation-delay: 0.16s; }
+.hero > .fine-print { animation-delay: 0.2s; }
+.hero > .first-task { animation-delay: 0.5s; }
+.hero > .app-picture { animation-delay: 0.6s; }
+.fine-print { margin-top: 10px; color: var(--muted); font-size: 14px; }
+.first-task { width: min(460px, 100%); margin-top: 28px; }
+.first-task__hint { margin-top: 14px; color: var(--muted); font-size: 16px; }
+:root:not([data-activity-open]) [data-shown-when="activity-open"], [data-activity-open] [data-shown-when="nothing-open"] { display: none; }
+
+/* Its background matches the page in both color schemes, so it needs no frame. */
+.app-picture img { display: block; width: min(1310px, 100vw); height: auto; margin-top: 24px; }
+
+/* The app picture comes before the sample Task, and a shorter scene lifts it onto a laptop's first screen. */
+.hero--picture-first .hero__scene { height: clamp(84px, 12vh, 120px); margin-bottom: 12px; }
+/* Grows upward behind the nav, so the wind never crosses the headline. */
+.hero--picture-first .wind { inset: auto 0 -12px; height: max(170px, 12vw); }
+.hero--picture-first .hero__kite .kite { height: clamp(76px, 11vh, 108px); }
+.hero--picture-first .app-picture img { margin-top: 0; }
+
+/* A sample Activity to start. The one Working now is filled, and the fill moves with it. */
+.activity { display: flex; width: 100%; height: 44px; align-items: center; gap: 10px; padding: 0 14px; border: 0; border-radius: 12px; background: color-mix(in srgb, var(--ink) 7%, transparent); font-size: 15px; text-align: left; transition: background 0.3s, color 0.3s, box-shadow 0.3s, transform 0.3s var(--settle); }
+.activity:hover { background: color-mix(in srgb, var(--ink) 13%, transparent); }
+.activity strong { min-width: 0; flex: 1; overflow: hidden; font-weight: 600; text-overflow: ellipsis; white-space: nowrap; }
+.activity b { font-variant-numeric: tabular-nums; }
+.activity small { display: none; font-size: 13px; }
+.activity .play { width: 16px; height: 16px; flex: none; }
+.activity[data-working-now] small { display: block; }
+.activity[data-working-now] .play { display: none; }
+.activity[data-working-now]::before { width: 8px; height: 8px; flex: none; border-radius: 50%; background: var(--pulse, var(--coral)); content: ""; animation: pulse 1.8s ease-out infinite; }
+.activity[data-working-now] { background: var(--coral); --pulse: var(--dark); color: var(--dark); }
+.activity--large { height: 64px; padding: 0 20px; border-radius: 18px; background: var(--field); box-shadow: var(--shadow); font-size: 17px; }
+.activity--large:not([data-working-now]):hover { background: var(--field); transform: translateY(-3px); }
+.activity--large .play { width: 38px; height: 38px; margin-right: -8px; padding: 11px; border-radius: 50%; background: var(--coral); color: var(--dark); }
+.first-task .activity:not([data-working-now]) .play { animation: pulse 1.8s ease-out infinite; }
+
+/* The three Welcome habits, each beside a recording of the app (scripts/landing-page-media). */
+.habits > h2 { padding-block: 104px 48px; }
+.habit { padding: 64px 0; background: var(--habit-color); color: var(--dark); }
+.habit[data-habit="prioritize"] { --habit-color: var(--coral); }
+.habit[data-habit="work"] { --habit-color: var(--sky); }
+.habit[data-habit="review"] { --habit-color: var(--blush); }
+.habit__row { display: grid; align-items: center; gap: 56px; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); }
+/* The explanation and its evidence share one cell, so swapping them moves nothing. */
+.habit__copy { display: grid; }
+.habit__copy > * { min-width: 0; grid-area: 1 / 1; transition: opacity 0.3s, transform 0.4s var(--settle); }
+.habit__explanation { align-self: center; }
+.habit h3 { margin: 12px 0; font-size: clamp(27px, 3.2vw, 40px); }
+.habit__explanation > p:not(.symptom) { font-size: 18px; text-wrap: pretty; }
+/* The span stays still so the kite cannot drift off the pointer. */
+.habit__why { display: block; width: 72px; margin-top: 20px; border-radius: 12px; }
+.habit__why svg { display: block; width: 100%; aspect-ratio: 180 / 272; overflow: visible; animation: kite 3s ease-in-out infinite; }
+.habit__video { position: relative; display: block; width: 100%; padding: 0; overflow: hidden; border: 0; border-radius: 24px; background: none; box-shadow: var(--shadow); }
+.habit__video video { display: block; width: 100%; height: auto; }
+.habit__video .play { position: absolute; right: 16px; bottom: 16px; width: 48px; height: 48px; padding: 14px; border-radius: 50%; background: var(--dark); color: #fff; opacity: 0; transition: opacity 0.3s; }
+.habit__video[data-paused] .play { opacity: 1; }
+.habit__evidence { display: grid; align-content: center; padding: 20px 24px; border-radius: 20px; background: var(--cream); opacity: 0; pointer-events: none; transform: scale(0.94); }
+.habit__evidence strong { font-size: 52px; letter-spacing: -0.03em; line-height: 1.05; }
+.habit__evidence > span { font-size: 18px; font-weight: 600; line-height: 1.3; }
+.habit__evidence cite { color: #70675b; font-size: 13px; }
+.habit__blocks { display: flex; gap: 5px; margin: 14px 0 8px; }
+.habit__blocks i { flex: 1; padding: 5px 0; border-radius: 6px; background: rgba(50, 43, 33, 0.08); font-size: 13px; font-style: normal; font-weight: 600; text-align: center; white-space: nowrap; }
+.habit__blocks [data-tone="lost"] { background: rgba(217, 63, 63, 0.22); }
+.habit__blocks [data-tone="won"] { background: rgba(47, 158, 85, 0.26); }
+.habit[data-habit="work"] .habit__blocks [data-tone] { flex-grow: 2; }
+/* Once shown, the evidence covers the kite and takes the pointer, so it stays until the pointer leaves the whole area. */
+.habit__copy:has(.habit__why:is(:hover, :focus), .habit__evidence:hover) .habit__evidence { opacity: 1; pointer-events: auto; transform: none; }
+.habit__copy:has(.habit__why:is(:hover, :focus), .habit__evidence:hover) .habit__explanation { opacity: 0; }
+.habit__copy:has(.habit__why:focus-visible) .habit__evidence { outline: 2px solid var(--dark); outline-offset: 4px; }
+
+.habits-download { padding-top: 72px; text-align: center; }
+
+/* Interruptions */
+.interruptions { padding-block: 120px 104px; }
+.interruptions .lede { margin: 16px 0 40px; }
+/* clip, because focusing a button that is still off to the side would scroll a hidden overflow. */
+.interruptions__stage { position: relative; display: grid; overflow: clip; border-radius: 28px; background: var(--coral); color: var(--dark); grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.interruptions__stage > .activity { position: absolute; z-index: 1; top: 32px; right: 40px; left: 40px; width: auto; color: var(--ink); }
+.activity-type { padding: 128px 24px 40px 40px; background: var(--sky); transition: transform 0.8s cubic-bezier(0.2, 0.8, 0.2, 1) 0.2s; --enter-from: -100%; }
+.activity-type:last-child { padding: 128px 40px 40px 24px; background: var(--blush); --enter-from: 100%; }
+.activity-type h3 { display: flex; align-items: center; gap: 10px; font-size: 26px; }
+.activity-type h3 svg { width: 26px; height: 26px; }
+.activity-type .activity { margin-top: 8px; background: rgba(255, 255, 255, 0.32); }
+.activity-type .activity:hover { background: rgba(255, 255, 255, 0.55); }
+.interruptions .activity[data-working-now] { background: var(--field); box-shadow: var(--shadow); --pulse: var(--coral); color: var(--ink); }
+/* The same week twice: Admin comes back every day, a One-off comes up once. */
+.week { display: flex; gap: 5px; margin: 16px 0; }
+.week i { flex: 1; border-radius: 7px; background: rgba(50, 43, 33, 0.1); font-size: 13px; font-style: normal; font-weight: 600; line-height: 30px; text-align: center; }
+.week [data-sample-day] { background: var(--dark); color: #fff; }
+
+/* Note and Mood */
+.capture { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; }
+.capture > * { padding: 40px; border-radius: 28px; background: var(--field); }
+.capture h2 { margin: 10px 0 20px; font-size: clamp(27px, 3vw, 36px); }
+.capture__mood { display: flex; flex-direction: column; }
+.capture__mood h2 { margin: 0 0 10px; }
+.capture__mood > p { color: var(--muted); }
+.capture textarea { display: block; width: 100%; height: 130px; padding: 16px; resize: none; border: 1px solid var(--border); border-radius: 14px; background: var(--paper); }
+/* The caret alone marks focus in a text field, as in the app. */
+.capture textarea:focus { outline: none; }
+.capture textarea::placeholder { color: var(--muted); }
+.capture__actions { display: flex; min-height: 42px; align-items: center; gap: 14px; margin-top: 14px; font-size: 15px; }
+.mood-scale { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 8px; margin-top: auto; padding-top: 28px; }
+.mood-scale button { display: grid; justify-items: center; gap: 8px; padding: 18px 2px; border: 1px solid var(--border); border-radius: 14px; background: var(--paper); font-size: 14px; transition: transform 0.3s var(--settle), background 0.3s, color 0.3s; }
+.mood-scale svg { width: 32px; height: 32px; }
+.mood-scale button:hover { transform: translateY(-4px); }
+.mood-scale [aria-pressed="true"] { border-color: transparent; background: var(--coral); color: var(--dark); }
+
+/* Recap */
+.recap { padding-block: 120px; }
+.recap .lede { margin: 16px 0 40px; }
+.recap__card { --idling: color-mix(in srgb, var(--muted) 45%, var(--field)); display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); border-radius: 28px; background: var(--field); box-shadow: var(--shadow); }
+.recap__card > div { min-width: 0; padding: 40px; }
+.recap__card > div + div { border-left: 1px solid var(--border); }
+.recap__card h3 { margin-bottom: 16px; font-size: 22px; }
+.recap__total { display: block; margin-bottom: 22px; font-size: clamp(44px, 6vw, 72px); letter-spacing: -0.03em; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.recap__bar { display: flex; height: 16px; overflow: hidden; border-radius: 999px; }
+.recap__bar span { flex: 0 0 0; }
+#activity-bar { background: var(--coral); }
+#idling-bar { background: var(--idling); }
+.recap__legend { display: flex; flex-wrap: wrap; gap: 4px 22px; margin: 12px 0 28px; font-size: 15px; font-variant-numeric: tabular-nums; }
+.recap__legend span::before { display: inline-block; width: 10px; height: 10px; margin-right: 8px; border-radius: 50%; background: var(--idling); content: ""; }
+.recap__legend [data-tone="activity"]::before { background: var(--coral); }
+.recap-row { position: relative; display: flex; justify-content: space-between; gap: 12px; margin-top: 6px; padding: 9px 14px; overflow: hidden; border-radius: 10px; font-size: 15px; font-variant-numeric: tabular-nums; }
+/* Its fill compares its time with the longest Activity. */
+.recap-row::before { position: absolute; inset: 0; background: var(--tone); content: ""; opacity: 0.35; transform: scaleX(var(--share)); transform-origin: 0 0; transition: transform 0.5s ease; }
+.recap-row > * { position: relative; }
+[data-type="Task"] { --tone: var(--coral); }
+[data-type="Admin"] { --tone: var(--sky); }
+[data-type="One-off"] { --tone: var(--blush); }
+[data-type="Note"], [data-type="Mood"] { --tone: var(--muted); }
+.timeline { height: 340px; margin: 0; padding: 0; overflow: auto; list-style: none; }
+.timeline li { display: grid; align-items: baseline; padding: 9px 0; gap: 12px; grid-template-columns: 74px 10px minmax(0, 1fr); font-size: 15px; }
+.timeline li:not([data-type]) { display: block; color: var(--muted); }
+.timeline time { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+.timeline li[data-type]::before { width: 10px; height: 10px; border-radius: 50%; background: var(--tone); content: ""; order: 1; }
+.timeline li div { order: 2; overflow-wrap: anywhere; }
+.timeline strong { display: block; font-weight: 600; }
+.timeline small { color: var(--muted); font-size: 13px; }
+.recap__finding { max-width: 760px; margin-top: 36px; font-size: clamp(21px, 2.4vw, 28px); font-weight: 600; line-height: 1.35; text-wrap: balance; }
+
+/* Closing */
+.closing { position: relative; display: flex; flex-direction: column; align-items: center; padding: 72px 24px 104px; overflow: hidden; background: var(--sky); --string: #2b3a67; color: var(--dark); text-align: center; }
+.closing > :not(.wind) { position: relative; }
+.closing .kite { height: 230px; }
+.closing h2 { max-width: 13em; margin: 28px 0 32px; }
+.closing p { margin-top: 20px; font-weight: 500; }
+footer { padding: 28px 24px 100px; color: var(--muted); font-size: 14px; text-align: center; }
+footer a { color: inherit; }
+
+/* Terms and privacy policy */
+.legal { width: min(680px, 100% - 48px); margin-inline: auto; padding: 40px 0; }
+.legal h1 { margin-bottom: 16px; font-size: clamp(34px, 5vw, 48px); }
+.legal h2 { margin: 40px 0 12px; font-size: 24px; }
+.legal p + p, .legal ul + p { margin-top: 12px; }
+.legal ul { margin: 12px 0 0; padding-left: 22px; }
+.legal a { color: inherit; }
+
+/* Pill and Popup. They take turns, as in the app. */
+.pill, .popup { position: fixed; right: 20px; bottom: 20px; border: 1px solid var(--border); background: var(--field); box-shadow: var(--shadow); color: var(--ink); }
+.pill { z-index: 10; display: grid; width: 210px; min-height: 58px; align-content: center; padding: 8px 16px; border-radius: 16px; font-size: 14px; line-height: 1.35; text-align: left; visibility: hidden; opacity: 0; transform: translateY(24px); transition: opacity 0.3s, transform 0.5s var(--settle), visibility 0.3s; }
+:root:is([data-activity-open], [data-past-hero]) .pill { visibility: visible; opacity: 1; transform: none; }
+/* Still focusable, so closing the Popup returns focus to it. */
+:root:has(.popup:popover-open) .pill { opacity: 0; pointer-events: none; }
+.pill strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.pill span, .popup__open-activity b { font-variant-numeric: tabular-nums; }
+.popup { inset: auto 20px 20px auto; width: min(320px, 100% - 40px); max-height: calc(100% - 40px); margin: 0; padding: 20px; overflow: auto; border-radius: 22px; }
+.popup:popover-open { animation: rise 0.35s var(--settle); }
+.popup__state { color: var(--muted); font-size: 14px; font-weight: 500; }
+.popup__open-activity { display: grid; justify-items: start; gap: 6px; }
+.popup__open-activity b { font-size: 46px; letter-spacing: -0.03em; line-height: 1.2; }
+.popup__open-activity .button { margin-top: 6px; }
+:root:not([data-activity-open]) .popup__open-activity { display: none; }
+.popup h3 { margin: 18px 0 8px; color: var(--muted); font-size: 13px; font-weight: 500; letter-spacing: 0; }
+.popup .activity + .activity { margin-top: 6px; }
+
+/* Variations. Both controls sit above the Pill, which shares their corner. */
+[data-component][hidden] { display: none; }
+.variation-button { position: fixed; z-index: 10; right: 20px; bottom: 90px; display: grid; width: 44px; height: 44px; place-items: center; padding: 0; border: 1px solid var(--border); border-radius: 50%; background: var(--field); box-shadow: var(--shadow); }
+.variation-button svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.variation-controls { bottom: 146px; max-height: calc(100% - 166px); }
+.variation-controls fieldset { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0; padding: 0; border: 0; }
+.variation-controls fieldset + fieldset { margin-top: 16px; }
+.variation-controls legend { margin-bottom: 6px; padding: 0; font-size: 14px; font-weight: 500; }
+.variation-controls label { display: inline-flex; min-height: 32px; align-items: center; gap: 6px; cursor: pointer; }
+.variation-controls input { margin: 0; accent-color: var(--coral); }
+
+/* main.js adds these, so everything shows without it. */
+[data-enters="waiting"] .activity-type { transform: translateX(var(--enter-from)); }
+.recap__card[data-enters] { transition: opacity 0.6s, transform 0.7s var(--settle); }
+.recap__card[data-enters="waiting"] { opacity: 0; transform: translateY(40px); }
+
+/* Phones and tablets cannot open the .dmg. A narrow window on a Mac still can, so this asks about touch, not width. */
+.open-on-mac { display: none; font-weight: 600; }
+@media (hover: none) and (pointer: coarse) {
+  a[href$=".dmg"] { display: none; }
+  .open-on-mac { display: block; }
+}
+
+@media (max-width: 760px) {
+  /* Only the Popup, because the whole app picture is unreadable at this size. */
+  .hero .app-picture img { width: min(300px, 100%); margin: 32px auto 0; border-radius: 10px; box-shadow: var(--shadow); }
+  .pill { width: 170px; }
+  /* With nothing open it would only cover the page's own buttons. */
+  :root:not([data-activity-open]) .pill { visibility: hidden; opacity: 0; }
+  .page-width, .nav { width: calc(100% - 40px); }
+  .habits > h2 { padding-block: 72px 32px; }
+  .habit { padding: 48px 0; }
+  .habit__row { gap: 28px; grid-template-columns: minmax(0, 1fr); }
+  .habit__video { border-radius: 16px; }
+  .interruptions { padding-block: 80px 64px; }
+  .interruptions__stage, .capture, .recap__card { grid-template-columns: minmax(0, 1fr); }
+  .interruptions__stage > .activity { top: 20px; right: 20px; left: 20px; }
+  .activity-type { padding: 108px 20px 24px; }
+  .activity-type:last-child { padding: 24px 20px; }
+  .capture > *, .recap__card > div { padding: 24px 20px; }
+  .recap { padding-block: 80px; }
+  .recap__card > div + div { border-top: 1px solid var(--border); border-left: 0; }
+  .timeline { height: 260px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
